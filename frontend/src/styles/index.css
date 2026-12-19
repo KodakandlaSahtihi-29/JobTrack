@@ -788,7 +788,6 @@ a {
 
 .mobile-cards {
   padding: 12px;
-  display: flex;
   flex-direction: column;
   gap: 10px;
 }

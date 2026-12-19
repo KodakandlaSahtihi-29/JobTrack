@@ -55,7 +55,7 @@ JobTrack/
 │   ├── vite.config.js       # Vite config with /api dev proxy
 │   └── package.json
 ├── docs/
-│   └── AI_DEV_LOG.md        # Template for documenting AI-assisted development
+│   └── AI_DEV_LOG.md        # Log of four Code0 review activities and independent verification
 ├── .env.example
 ├── .gitignore
 └── README.md
@@ -144,7 +144,7 @@ Base URL: `http://localhost:5000`
 | Method | Endpoint                  | Description                                              |
 | ------ | ------------------------- | -------------------------------------------------------- |
 | `GET`  | `/api/health`             | Returns API uptime and MongoDB connection state (`200` / `503`) |
-| `GET`  | `/api/applications`       | List applications. Supports `?search=`, `?status=`, `?sort=` |
+| `GET`  | `/api/applications`       | List applications. Supports `?search=`, `?status=`, `?sort=`, `?page=`, `?limit=` |
 | `GET`  | `/api/applications/stats` | Aggregated counts, interview/offer rates, and distribution |
 | `GET`  | `/api/applications/:id`   | Fetch a single application by MongoDB ObjectId           |
 | `POST` | `/api/applications`       | Create a new application with validation                 |
@@ -157,6 +157,10 @@ Base URL: `http://localhost:5000`
 - `search`: Case-insensitive substring match on `company` or `role` (special regex characters are safely escaped).
 - `status`: `All` (default), `Applied`, `Interview`, `Offer`, or `Rejected`.
 - `sort`: `newest` (default), `oldest`, `company`, `status`, or `updated`.
+- `page`: Page number, default `1` (positive integer).
+- `limit`: Records per page, default `50`, maximum `100` (positive integer; values above `100` are clamped to `100`).
+
+Responses from `GET /api/applications` include pagination metadata in `meta` (`total`, `page`, `limit`, `totalPages`, and applied `filters`).
 
 ### Application Schema
 
@@ -171,6 +175,24 @@ Base URL: `http://localhost:5000`
 | `createdAt`       | `Date`   | Auto     | Managed by Mongoose `timestamps: true`                 |
 | `updatedAt`       | `Date`   | Auto     | Managed by Mongoose `timestamps: true`                 |
 
+## Screenshots
+
+### Dashboard overview
+![JobTrack dashboard overview](docs/screenshots/dashboard.jpeg)
+*Main dashboard showing live API/database status, summary statistics cards, applications list, and status distribution chart.*
+
+### Application list and filtering
+![JobTrack application list and filtering](docs/screenshots/applications-list.jpeg)
+*Responsive applications view with search, status filter pills, sorting, and quick view/edit/delete actions.*
+
+### Add/edit application form
+![JobTrack add/edit application form](docs/screenshots/application-form.jpeg)
+*Modal form for creating or updating an application with inline validation, date picker, job URL, and notes.*
+
+### Application status statistics
+![JobTrack application status statistics](docs/screenshots/statistics.jpeg)
+*Interactive SVG donut chart and breakdown bars displaying application counts and percentages by status.*
+
 ## Testing & Build
 
 ### Backend Tests
@@ -179,6 +201,15 @@ Uses Node's built-in test runner (`node:test`) with zero extra test dependencies
 
 ```bash
 cd backend
+npm test
+```
+
+### Frontend Tests
+
+Uses Node's built-in test runner (`node:test`) to verify pagination query construction, safe API error/JSON parsing, and `ApplicationList` empty-state rendering.
+
+```bash
+cd frontend
 npm test
 ```
 
